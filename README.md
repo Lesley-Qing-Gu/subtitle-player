@@ -17,3 +17,16 @@ Supports desktop and mobile browsers.
 - 📱 Mobile & fullscreen support
 - 🎨 Black background + blue cinematic text style
 - ⚡ No backend, no dependencies
+
+---
+
+## 📝 Changelog
+
+### 2026-04-08
+
+- 🔤 **Encoding support**: Added GBK/GB2312 encoding detection with UTF-8 fallback, fixing garbled text when uploading Chinese subtitle files
+- 🛠 **Parser improvements**:
+  - Unified `\r\n` and `\n` line ending handling
+  - Locate timecode lines by searching for `-->` instead of assuming a fixed line position
+  - Support both `,` and `.` as millisecond separators
+  - Added try-catch error handling for individual subtitle blocks
