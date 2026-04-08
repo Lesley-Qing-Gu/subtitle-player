@@ -130,32 +130,46 @@ function applyFontSize(){
 }
 
 function parseTime(t){
-  const [h,m,s] = t.split(':');
-  const [sec,ms] = s.split(',');
-  return (+h)*3600 + (+m)*60 + (+sec) + (+ms)/1000;
+  const temp = t.replace(',', '.');
+  const parts = temp.split(':');
+  const sParts = parts[2].split('.');
+  return parseFloat(parts[0]) * 3600 +
+         parseFloat(parts[1]) * 60 +
+         parseFloat(sParts[0]) +
+         parseFloat(sParts[1] || 0) / 1000;
 }
 
 function parseSRT(data){
-  const blocks = data.trim().split(/\n\n+/);
+  const blocks = data.replace(/\r\n/g, '\n').split(/\n\s*\n/);
   const subs = [];
-  blocks.forEach(b=>{
-    const lines = b.split("\n");
-    if(lines.length>=3){
-      const times = lines[1].split(" --> ");
-      subs.push({
-        start: parseTime(times[0]),
-        end: parseTime(times[1]),
-        text: lines.slice(2).join("\n")
-      });
+  blocks.forEach(block=>{
+    const lines = block.trim().split('\n');
+    const timeLineIndex = lines.findIndex(line => line.includes(' --> '));
+    if(timeLineIndex !== -1 && lines.length > timeLineIndex + 1){
+      const times = lines[timeLineIndex].split(' --> ');
+      try{
+        subs.push({
+          start: parseTime(times[0].trim()),
+          end: parseTime(times[1].trim()),
+          text: lines.slice(timeLineIndex + 1).join('\n')
+        });
+      }catch(e){ console.error('解析单条字幕失败:', block); }
     }
   });
   return subs;
 }
 
+function decodeText(buffer){
+  const utf8 = new TextDecoder('utf-8', {fatal:true});
+  try{ return utf8.decode(buffer); }
+  catch(e){ return new TextDecoder('gbk').decode(buffer); }
+}
+
 fileInput.onchange = async e=>{
   const file = e.target.files[0];
   if(!file) return;
-  const text = await file.text();
+  const buffer = await file.arrayBuffer();
+  const text = decodeText(buffer);
   subtitles = parseSRT(text);
   duration = subtitles[subtitles.length-1].end;
   timeline.max = duration.toFixed(2);
