@@ -23,8 +23,13 @@ html,body{
   overflow:hidden;
 }
 
+/* 跟 SmallTalk 底栏一样用 fixed 贴满屏幕上下：主屏幕 app 里 height:100% 常偏小，底部会空一截 */
 #container{
-  height:100%;
+  position:fixed;
+  top:0;
+  bottom:0;
+  left:0;
+  right:0;
   display:flex;
   flex-direction:column;
 }
